@@ -157,11 +157,11 @@ footer{background:#050505;border-top:1px solid #292929;color:white;text-align:ce
  <div class="heading"><div class="eyebrow">CONTROL CENTRE</div><h2>BADBOY-XMD <span>DASHBOARD</span></h2><p>Your website overview and quick access to important tools.</p></div>
  <div class="stats">
   <div class="stat"><div class="stat-head">Website status <svg viewBox="0 0 24 24"><path d="M5 12h4l3-8 3 16 3-8h1"/></svg></div><div class="stat-value">ACTIVE</div><div class="stat-desc">Website interface loaded</div></div>
-  <div class="stat"><div class="stat-head">Pairing service <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></div><div class="stat-value">ONLINE</div><div class="stat-desc">Backend connected</div></div>
+  <div class="stat"><div class="stat-head">Pairing service <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></div><div class="stat-value" id="pairBackendStatus">CHECKING</div><div class="stat-desc" id="pairBackendInfo">Checking backend connection</div></div>
   <div class="stat"><div class="stat-head">Website version <svg viewBox="0 0 24 24"><path d="m12 2 8 5v10l-8 5-8-5V7z"/></svg></div><div class="stat-value">2.1</div><div class="stat-desc">Website release</div></div>
   <div class="stat"><div class="stat-head">Local visits <svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="stat-value" id="visits">1</div><div class="stat-desc">This browser only</div></div>
  </div>
- <div class="panel notice"><span class="dot"></span>Website is running. WhatsApp pairing is now connected to backend.</div>
+ <div class="panel notice"><span class="dot"></span><span id="backendNotice">Website is running. Checking the WhatsApp pairing backend.</span></div>
 </section>
 <section class="wrap" id="pairing">
  <div class="panel pair">
@@ -235,7 +235,7 @@ npm start</code></div>
 <footer><div class="footer-logo">BADBOY-<span>XMD</span></div><div style="font-size:10px;letter-spacing:3px;color:#999;margin-top:5px">ONE BOT. ENDLESS POSSIBILITIES.</div><div class="footer-links"><a href="#dashboard">Dashboard</a><a href="#pairing">Pairing</a><a href="#features">Features</a><a href="#hosting">Deploy</a><a href="#support">Support</a><a href="#faq">FAQ</a></div><div class="footer-note">Use responsibly and follow WhatsApp's terms and applicable laws.</div></footer>
 <div class="backdrop" id="settings"><div class="modal"><div class="modal-head"><h2>Settings</h2><button class="close" onclick="closeSettings()">×</button></div><div class="setting"><span>Language</span><select id="language" onchange="setLanguage(this.value)"><option value="en">English</option><option value="sw">Kiswahili</option></select></div><div class="setting"><span>Theme</span><select id="theme" onchange="setTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option></select></div><button class="btn" style="width:100%;margin-top:20px" onclick="closeSettings()">SAVE SETTINGS</button></div></div>
 <script>
-const PAIR_API_URL = "/pair";
+const PAIR_API_URL = (window.BBX_API_URL || "").replace(/\/+$/, "");
 const SUPPORT_EMAIL = "";
 const el=id=>document.getElementById(id);
 function toggleMenu(){el("mobile").classList.toggle("show")}
@@ -247,8 +247,23 @@ function setTheme(value){ document.body.classList.toggle("light",value==="light"
 setTheme(localStorage.getItem("bbx-theme")||"dark");
 function setLanguage(value){ localStorage.setItem("bbx-language",value); el("language").value=value; document.documentElement.lang=value; }
 setLanguage(localStorage.getItem("bbx-language")||"en");
+checkBackend();
 try{ let count=Number(localStorage.getItem("bbx-visits")||0)+1; localStorage.setItem("bbx-visits",count); el("visits").textContent=count.toLocaleString(); }catch(e){el("visits").textContent="—"}
 async function copyText(text){ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return; } const area=document.createElement("textarea"); area.value=text; area.style.position="fixed"; area.style.opacity="0"; document.body.appendChild(area); area.select(); const ok=document.execCommand("copy"); area.remove(); if(!ok)throw new Error("Copy unavailable"); }
+async function checkBackend(){
+ try{
+  const response=await fetch(PAIR_API_URL+"/health",{cache:"no-store"});
+  if(!response.ok) throw new Error("Backend unavailable");
+  const data=await response.json();
+  el("pairBackendStatus").textContent=data.whatsapp==="connected"?"CONNECTED":"READY";
+  el("pairBackendInfo").textContent=data.whatsapp==="connected"?"WhatsApp connection active":"API online; WhatsApp not connected yet";
+  el("backendNotice").textContent="Pairing API is online. WhatsApp status: "+data.whatsapp+".";
+ }catch(error){
+  el("pairBackendStatus").textContent="OFFLINE";
+  el("pairBackendInfo").textContent="Backend URL not reachable";
+  el("backendNotice").textContent="Website is online, but the bot backend has not been connected yet.";
+ }
+}
 function status(message,color="#aaa"){ el("pairStatus").textContent=message; el("pairStatus").style.color=color; }
 async function requestPairing(){
  const number=el("phone").value.replace(/\\D/g,"").replace(/^0+/,"");
@@ -256,9 +271,13 @@ async function requestPairing(){
  const button=el("pairButton"); button.disabled=true; button.textContent="REQUESTING..."; el("pairCode").textContent="— — — — — — — —";
  try{
   const fullNumber = el("country").value + number;
-  const response = await fetch(PAIR_API_URL + "?number=" + fullNumber);
-  const data = await response.json();
-  if(data.error) throw new Error(data.error);
+  const response = await fetch(PAIR_API_URL + "/api/pair", {
+   method: "POST",
+   headers: { "Content-Type": "application/json" },
+   body: JSON.stringify({ number: fullNumber })
+  });
+  const data = await response.json().catch(() => ({}));
+  if(!response.ok) throw new Error(data.message || "Pairing service request failed.");
   const code=String(data.code||"").replace(/\\D/g,"");
   if(code.length!==8) throw new Error("Backend did not return a valid 8-digit code");
   el("pairCode").textContent=code.slice(0,4)+" "+code.slice(4);
