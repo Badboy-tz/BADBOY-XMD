@@ -1,5 +1,7 @@
 export default async ({ sock, message, config }) => {
   await sock.sendMessage(message.key.remoteJid, {
-    text: config.owner ? `Bot owner: +${config.owner}` : 'Owner number has not been configured by the administrator.'
+    text: config.owner
+      ? '〔 BADBOY-XMD OWNER 〕\nContact the administrator through the official support channel.'
+      : '〔 BADBOY-XMD OWNER 〕\nOwner contact has not been configured.'
   }, { quoted: message });
 };
