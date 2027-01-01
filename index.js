@@ -1,10 +1,9 @@
-import makeWASocket, {
-  DisconnectReason,
-  fetchLatestBaileysVersion,
-  useMultiFileAuthState
-} from '@whiskeysockets/baileys';
+import * as baileys from '@whiskeysockets/baileys';
 import pino from 'pino';
 import { getPhoneNumber, printPairingCode } from './pair.js';
+
+const makeWASocket = baileys.default?.default || baileys.default || baileys.makeWASocket;
+const { DisconnectReason, fetchLatestBaileysVersion, useMultiFileAuthState } = baileys;
 
 const OWNER_NUMBER = (process.env.OWNER_NUMBER || '').replace(/\D/g, '');
 const PREFIX = process.env.PREFIX || '.';
@@ -26,6 +25,9 @@ function getText(message) {
 }
 
 async function startBot() {
+  if (typeof makeWASocket !== 'function') {
+    throw new TypeError('Baileys socket export is unavailable. Reinstall dependencies with npm install.');
+  }
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_FOLDER);
   const { version } = await fetchLatestBaileysVersion();
   const sock = makeWASocket({
