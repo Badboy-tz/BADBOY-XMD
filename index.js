@@ -79,7 +79,7 @@ function safeMath(expression) {
 async function sendSessionToUser(sock, number, authDir) {
   await new Promise((resolve) => setTimeout(resolve, 1200));
   const sessionId = await createSessionId(authDir);
-  const message = '*BADBOY-XMD SESSION ID*\\n\\nCopy the complete value below into the SESSION_ID environment variable on your own bot host. Keep it private. Anyone with this value may access your linked WhatsApp session.\\n\\n' + sessionId;
+  const message = '*BADBOY-XMD SESSION ID*\n\nCopy the complete value below into the SESSION_ID environment variable on your own bot host. Keep it private. Anyone with this value may access your linked WhatsApp session.\n\n' + sessionId;
   if (message.length < 60000) {
     await sock.sendMessage(number + '@s.whatsapp.net', { text: message });
   } else {
@@ -201,9 +201,9 @@ async function startBot() {
       try {
         if (command === 'menu' || command === 'help') {
           await sock.sendMessage(jid, { text:
-            '*🔥 BADBOY-XMD COMMAND MENU 🔥*\\n\\n*GENERAL*\\n.ping\\n.alive\\n.owner\\n.time\\n.date\\n.joke\\n.quote\\n.jid\\n' +
-            '.echo <text>\\n.reverse <text>\\n.upper <text>\\n.lower <text>\\n.calc <math>\\n\\n' +
-            '*GROUP*\\n.groupinfo\\n.admins\\n.tagall [message]\\n.hidetag [message]\\n.kick @user\\n.promote @user\\n.demote @user\\n.invite\\n\\n' +
+            '*🔥 BADBOY-XMD COMMAND MENU 🔥*\n\n*GENERAL*\n.ping\n.alive\n.owner\n.time\n.date\n.joke\n.quote\n.jid\n' +
+            '.echo <text>\n.reverse <text>\n.upper <text>\n.lower <text>\n.calc <math>\n\n' +
+            '*GROUP*\n.groupinfo\n.admins\n.tagall [message]\n.hidetag [message]\n.kick @user\n.promote @user\n.demote @user\n.invite\n\n' +
             '_Prefix: ' + PREFIX + ' | BADBOY-XMD_'
           });
         } else if (command === 'ping') {
@@ -211,7 +211,7 @@ async function startBot() {
         } else if (command === 'alive') {
           await sock.sendMessage(jid, { text: '🔥 BADBOY-XMD is online and ready.' });
         } else if (command === 'owner') {
-          await sock.sendMessage(jid, { text: OWNER_NUMBER ? '👑 BADBOY-XMD OWNER\\nhttps://wa.me/' + OWNER_NUMBER : 'Set OWNER_NUMBER in your environment variables.' });
+          await sock.sendMessage(jid, { text: OWNER_NUMBER ? '👑 BADBOY-XMD OWNER\nhttps://wa.me/' + OWNER_NUMBER : 'Set OWNER_NUMBER in your environment variables.' });
         } else if (command === 'time') {
           await sock.sendMessage(jid, { text: '🕒 ' + new Date().toLocaleTimeString('en-GB', { timeZone: process.env.TIMEZONE || 'Africa/Dar_es_Salaam' }) });
         } else if (command === 'date') {
@@ -238,18 +238,18 @@ async function startBot() {
         } else if (command === 'groupinfo') {
           if (!group) { await sock.sendMessage(jid, { text: 'This command works in groups only.' }); continue; }
           const meta = await sock.groupMetadata(jid);
-          await sock.sendMessage(jid, { text: '*GROUP INFO*\\nName: ' + meta.subject + '\\nMembers: ' + meta.participants.length + '\\nAdmins: ' + meta.participants.filter(isAdmin).length });
+          await sock.sendMessage(jid, { text: '*GROUP INFO*\nName: ' + meta.subject + '\nMembers: ' + meta.participants.length + '\nAdmins: ' + meta.participants.filter(isAdmin).length });
         } else if (command === 'admins') {
           if (!group) { await sock.sendMessage(jid, { text: 'This command works in groups only.' }); continue; }
           const meta = await sock.groupMetadata(jid);
           const admins = meta.participants.filter(isAdmin);
-          await sock.sendMessage(jid, { text: '*GROUP ADMINS*\\n' + admins.map((p) => '@' + p.id.split('@')[0]).join('\\n'), mentions: admins.map((p) => p.id) });
+          await sock.sendMessage(jid, { text: '*GROUP ADMINS*\n' + admins.map((p) => '@' + p.id.split('@')[0]).join('\n'), mentions: admins.map((p) => p.id) });
         } else if (command === 'tagall' || command === 'hidetag') {
           if (!group) { await sock.sendMessage(jid, { text: 'This command works in groups only.' }); continue; }
           const meta = await sock.groupMetadata(jid);
           const mentions = meta.participants.map((p) => p.id).filter(Boolean);
           const tagged = command === 'tagall' ? mentions.map((id) => '@' + id.split('@')[0]).join(' ') : '';
-          await sock.sendMessage(jid, { text: (text || 'Attention everyone!') + (tagged ? '\\n\\n' + tagged : ''), mentions });
+          await sock.sendMessage(jid, { text: (text || 'Attention everyone!') + (tagged ? '\n\n' + tagged : ''), mentions });
         } else if (['kick', 'promote', 'demote'].includes(command)) {
           if (!group) { await sock.sendMessage(jid, { text: 'This command works in groups only.' }); continue; }
           const meta = await sock.groupMetadata(jid);
