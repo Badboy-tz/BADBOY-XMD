@@ -1,17 +1,23 @@
 {
   "name": "badboy-xmd",
-  "version": "1.0.0",
+  "version": "3.3.1",
   "private": true,
   "type": "module",
-  "description": "BADBOY-XMD WhatsApp bot with a pairing API",
   "main": "index.js",
-  "scripts": { "start": "node index.js", "dev": "node --watch index.js" },
-  "engines": { "node": ">=20.0.0" },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "@whiskeysockets/baileys": "^6.7.18",
-    "express": "^4.21.2",
-    "cors": "^2.8.5",
-    "pino": "^9.6.0",
-    "dotenv": "^16.4.7"
+    "express": "latest",
+    "@whiskeysockets/baileys": "latest",
+    "pino": "latest",
+    "wa-sticker-formatter": "latest",
+    "yt-search": "latest",
+    "@distube/ytdl-core": "latest",
+    "cors": "latest",
+    "dotenv": "latest"
   }
 }
