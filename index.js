@@ -111,7 +111,7 @@ async function startBot() {
       if (!text.startsWith(config.prefix)) continue;
       const [rawCommand, ...args] = text.slice(config.prefix.length).trim().split(/\s+/);
       const command = rawCommand?.toLowerCase();
-      if (!command) continue;
+      if (!command || !/^[a-z0-9_-]+$/.test(command)) continue;
       try {
         const mod = await import(`./commands/${command}.js`).catch(() => null);
         if (!mod?.default) {
