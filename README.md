@@ -4,6 +4,8 @@
 
 ### WhatsApp Multi-Device Bot • Pairing API • Modular Commands
 
+<p align="center"><img src="./1000468463-fixed.jpg" alt="BADBOY-XMD red lightning artwork" width="100%"></p>
+
 <p>
   <a href="https://github.com/Badboy-tz/BADBOY-XMD"><img src="https://img.shields.io/badge/PROJECT-BADBOY--XMD-e50920?style=for-the-badge&logo=github" alt="BADBOY-XMD"></a>
   <img src="https://img.shields.io/badge/NODE.JS-20%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 20+">
