@@ -1,8 +1,9 @@
 {
-  "name":"badboy-xmd",
+  "name":"badboy-xmd-pair",
   "main":"index.js",
   "scripts":{"start":"node index.js"},
   "dependencies":{
+    "express":"^4.19.2",
     "@whiskeysockets/baileys":"^6.7.18",
     "pino":"^9.0.0"
   }
