@@ -1,47 +1,65 @@
+// BADBOY-XMD - PAIRING CODE ONLY - NO QR
 const { makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys')
-const qrcode = require('qrcode-terminal')
 const pino = require('pino')
 const axios = require('axios')
-const express = require('express')
-const cors = require('cors')
+const readline = require('readline')
 
-const OWNER = "255761234567"
+const OWNER = "255761234567" // CHANGE TO YOUR NUMBER
 
-// ===== PAIR SERVER FOR WEBSITE =====
-const app = express()
-app.use(cors())
-app.use(express.json())
-app.get('/', (req, res) => res.send('BADBOY-XMD Online!'))
+// Ask for number in console
+function askNumber() {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
+  return new Promise((resolve) => {
+    rl.question('📱 ENTER YOUR BOT WHATSAPP NUMBER (e.g 255761234567): ', (answer) => {
+      rl.close()
+      resolve(answer.replace(/\D/g, "").replace(/^0+/, ""))
+    })
+  })
+}
 
-app.post('/pair', async (req, res) => {
-  let number = String(req.body.number || "").replace(/\D/g, "").replace(/^0+/, "")
-  if (number.length < 10) return res.json({ message: 'Invalid number' })
-  try {
-    const { state, saveCreds } = await useMultiFileAuthState('pair_' + number)
-    const { version } = await fetchLatestBaileysVersion()
-    const sock = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }), browser: ['BADBOY-XMD', 'Chrome', '2.0.0'] })
-    sock.ev.on('creds.update', saveCreds)
-    await new Promise(r => setTimeout(r, 3000))
-    const code = await sock.requestPairingCode(number)
-    res.json({ code: code })
-    setTimeout(() => { try { sock.end() } catch {} }, 120000)
-  } catch (e) { res.json({ message: 'Failed. Try again.' }) }
-})
-
-app.listen(process.env.PORT || 3000, () => console.log('Pair server running'))
-
-// ===== BOT =====
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState('auth')
   const { version } = await fetchLatestBaileysVersion()
-  const sock = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }), printQRInTerminal: true, browser: ['BADBOY-XMD', 'Chrome', '2.0.0'] })
+
+  const sock = makeWASocket({
+    version,
+    auth: state,
+    logger: pino({ level: 'silent' }),
+    printQRInTerminal: false,
+    browser: ['BADBOY-XMD', 'Chrome', '2.0.0']
+  })
+
   sock.ev.on('creds.update', saveCreds)
+
+  // IF NOT LINKED YET, ASK FOR NUMBER AND GIVE CODE
+  if (!sock.authState.creds.registered) {
+    setTimeout(async () => {
+      const number = process.env.PHONE_NUMBER || await askNumber()
+      console.log(`\n⏳ Generating pairing code for ${number}...`)
+      try {
+        const code = await sock.requestPairingCode(number)
+        console.log(`\n========================================`)
+        console.log(`🔥 YOUR PAIRING CODE IS: ${code}`)
+        console.log(`========================================`)
+        console.log(`1. Open WhatsApp on ${number}`)
+        console.log(`2. Go to Linked Devices > Link a Device`)
+        console.log(`3. Tap "Link with phone number instead"`)
+        console.log(`4. Enter this code: ${code}`)
+        console.log(`========================================\n`)
+      } catch (e) {
+        console.log('❌ Failed to get code. Restart server and try again.')
+        console.log(e.message)
+      }
+    }, 3000)
+  }
+
   sock.ev.on('connection.update', (update) => {
-    const { connection, lastDisconnect, qr } = update
-    if (qr) qrcode.generate(qr, { small: true })
+    const { connection, lastDisconnect } = update
     if (connection === 'open') console.log('✅ BADBOY-XMD CONNECTED!')
     if (connection === 'close') {
-      if (lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) start()
+      const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut
+      if (shouldReconnect) start()
+      else console.log('Logged out. Delete auth folder and pair again.')
     }
   })
 
