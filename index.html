@@ -266,7 +266,7 @@ async function checkBackend(){
 }
 function status(message,color="#aaa"){ el("pairStatus").textContent=message; el("pairStatus").style.color=color; }
 async function requestPairing(){
- const number=el("phone").value.replace(/\\D/g,"").replace(/^0+/,"");
+ const number=el("phone").value.replace(/\D/g,"").replace(/^0+/,"");
  if(number.length<7||number.length>13){ status("Please enter a valid phone number.","#ff6978"); return; }
  const button=el("pairButton"); button.disabled=true; button.textContent="REQUESTING..."; el("pairCode").textContent="— — — — — — — —";
  try{
@@ -278,16 +278,16 @@ async function requestPairing(){
   });
   const data = await response.json().catch(() => ({}));
   if(!response.ok) throw new Error(data.message || "Pairing service request failed.");
-  const code=String(data.code||"").replace(/\\D/g,"");
+  const code=String(data.code||"").replace(/\D/g,"");
   if(code.length!==8) throw new Error("Backend did not return a valid 8-digit code");
   el("pairCode").textContent=code.slice(0,4)+" "+code.slice(4);
   status("Pairing code received. Enter it in WhatsApp Linked Devices.","#6bff9d");
  }catch(error){ status(error.message,"#ff6978"); }
  finally{ button.disabled=false; button.textContent="GET PAIRING CODE"; }
 }
-async function copyCode(){ const code=el("pairCode").textContent.replace(/\\s/g,""); if(!/^\\d{8}$/.test(code)){ status("There is no valid pairing code to copy.","#ff6978"); return; } try{await copyText(code);status("Pairing code copied.","#6bff9d")} catch(e){status("Unable to copy. Select the code manually.","#ff6978")} }
+async function copyCode(){ const code=el("pairCode").textContent.replace(/\s/g,""); if(!/^\d{8}$/.test(code)){ status("There is no valid pairing code to copy.","#ff6978"); return; } try{await copyText(code);status("Pairing code copied.","#6bff9d")} catch(e){status("Unable to copy. Select the code manually.","#ff6978")} }
 async function copyInstall(){ try{await copyText(el("commands").innerText);alert("Commands copied")} catch(e){alert("Please select and copy the commands")} }
-function sendSupport(event){ event.preventDefault(); if(!SUPPORT_EMAIL){ el("supportStatus").textContent="Support email has not been configured by the website owner."; return; } const name=el("supportName").value.trim(); const email=el("supportEmail").value.trim(); const message=el("supportMessage").value.trim(); const subject=encodeURIComponent("BADBOY-XMD Support"); const body=encodeURIComponent("Name: "+name+"\\nEmail: "+email+"\\n\\n"+message); location.href="mailto:"+SUPPORT_EMAIL+"?subject="+subject+"&body="+body; }
+function sendSupport(event){ event.preventDefault(); if(!SUPPORT_EMAIL){ el("supportStatus").textContent="Support email has not been configured by the website owner."; return; } const name=el("supportName").value.trim(); const email=el("supportEmail").value.trim(); const message=el("supportMessage").value.trim(); const subject=encodeURIComponent("BADBOY-XMD Support"); const body=encodeURIComponent("Name: "+name+"\nEmail: "+email+"\n\n"+message); location.href="mailto:"+SUPPORT_EMAIL+"?subject="+subject+"&body="+body; }
 </script>
 </body>
 </html>`)
