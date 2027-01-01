@@ -48,8 +48,8 @@ app.post('/api/pair', async (req, res) => {
   if (!/^\d{8,15}$/.test(number)) {
     return res.status(400).json({ message: 'Enter a valid phone number with country code.' });
   }
-  if (!sock || !connected) {
-    return res.status(503).json({ message: 'WhatsApp bot is not connected yet. Start the bot and try again.' });
+  if (!sock) {
+    return res.status(503).json({ message: 'WhatsApp pairing service is starting. Wait a few seconds and try again.' });
   }
   if (pending.has(number)) return res.status(409).json({ message: 'A pairing request for this number is already in progress.' });
 
